@@ -12,12 +12,24 @@ from numpy.typing import ArrayLike, NDArray
 from scipy.optimize import brentq
 
 from threebodykit._integrate import Array, integrate
-from threebodykit.orbits import Family, PeriodicOrbit, correct, halo, lyapunov, retrograde
+from threebodykit.orbits import (
+    Family,
+    PeriodicOrbit,
+    around_secondary,
+    axial,
+    butterfly,
+    correct,
+    halo,
+    lyapunov,
+    triangular,
+    vertical,
+)
 
 __all__ = ["EARTH_MOON", "SUN_EARTH", "SUN_JUPITER", "System", "Trajectory"]
 
 Centre = Literal["barycentre", "primary", "secondary"]
-Point = Literal["L1", "L2", "L3"]
+Collinear = Literal["L1", "L2", "L3"]
+Triangular = Literal["L4", "L5"]
 
 
 @dataclass(frozen=True)
@@ -246,11 +258,11 @@ class System:
         turned = (x + self._origin(centre), y, z, u + y, v - x, w)
         return np.stack(np.broadcast_arrays(*turned), axis=-1)
 
-    def lyapunov(self, point: Point) -> Family:
+    def lyapunov(self, point: Collinear) -> Family:
         """Periodic orbits around L1, L2 or L3 in the plane of the bodies, from the smallest."""
-        return lyapunov(self, self._collinear(point))
+        return lyapunov(self, self._point(point, "L1", "L2", "L3"))
 
-    def halo(self, point: Point, north: bool = True) -> Family:
+    def halo(self, point: Collinear, north: bool = True) -> Family:
         """Periodic orbits around L1, L2 or L3 that go out of the plane.
 
         Parameters
@@ -260,29 +272,72 @@ class System:
         north
             If true, the largest distance to the plane is on the side of positive z.
         """
-        return halo(self, self._collinear(point), north)
+        return halo(self, self._point(point, "L1", "L2", "L3"), north)
+
+    def vertical(self, point: Collinear | Triangular) -> Family:
+        """Periodic orbits around any Lagrange point that go up and down, from the smallest.
+
+        Around L1, L2 and L3, they look like a figure of eight.
+        """
+        return vertical(self, self._point(point, "L1", "L2", "L3", "L4", "L5"))
+
+    def axial(self, point: Collinear, north: bool = True) -> Family:
+        """Periodic orbits that go from the family of Lyapunov to the vertical one.
+
+        Parameters
+        ----------
+        point
+            ``"L1"``, ``"L2"`` or ``"L3"``.
+        north
+            If true, they start upwards from the line between the bodies.
+        """
+        return axial(self, self._point(point, "L1", "L2", "L3"), north)
+
+    def butterfly(self, north: bool = True) -> Family:
+        """Periodic orbits with two wings, one on each side of the secondary.
+
+        They start from a halo orbit of L2, with twice its period.
+
+        Parameters
+        ----------
+        north
+            If true, the wings are on the side of positive z.
+        """
+        return butterfly(self, north)
+
+    def short_period(self, point: Triangular) -> Family:
+        """Periodic orbits around L4 or L5, from the smallest, with a period close to one turn."""
+        return triangular(self, self._point(point, "L4", "L5"), long=False)
+
+    def long_period(self, point: Triangular) -> Family:
+        """Periodic orbits around L4 or L5, from the smallest, with a period of several turns."""
+        return triangular(self, self._point(point, "L4", "L5"), long=True)
+
+    def prograde(self) -> Family:
+        """Orbits around the secondary, in the direction of its motion, from the closest."""
+        return around_secondary(self, direct=True)
 
     def retrograde(self) -> Family:
         """Orbits around the secondary, against its motion, from the closest to the distant."""
-        return retrograde(self)
+        return around_secondary(self, direct=False)
 
     def periodic(self, state: ArrayLike, period: float) -> PeriodicOrbit:
         """Find the periodic orbit closest to a guess.
 
-        Only orbits that cross the plane ``y = 0`` at a right angle, as most of the known ones.
-
         Parameters
         ----------
         state
-            State at one of those crossings: only x, z and vy are not zero.
+            A state of the orbit. If the orbit crosses the plane ``y = 0`` or the line between
+            the bodies at a right angle, start there: it is faster and more exact. In the first
+            case only x, z and vy are not zero, and in the second only x, vy and vz.
         period
             Approximate period.
         """
         return correct(self, np.asarray(state, dtype=np.float64), period)
 
-    def _collinear(self, point: str) -> Array:
-        if point not in ("L1", "L2", "L3"):
-            raise ValueError(f"point must be L1, L2 or L3, got {point}")
+    def _point(self, point: str, *names: str) -> Array:
+        if point not in names:
+            raise ValueError(f"point must be {', '.join(names[:-1])} or {names[-1]}, got {point}")
         return self.points[point]
 
     def _origin(self, centre: str) -> float:

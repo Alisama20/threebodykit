@@ -36,11 +36,15 @@ A trajectory stops when a function of its state goes from positive to negative: 
 
 ## Periodic orbits
 
-The equations are the same if $`t`$, $`y`$, $`\dot x`$ and $`\dot z`$ change sign. An orbit that crosses the plane $`y = 0`$ twice at a right angle is then periodic, because the second half is the mirror image of the first. This leaves four unknowns: $`x`$, $`z`$ and $`\dot y`$ at the first crossing, and half of the period $`\tau`$. There are three equations at the second crossing:
+**Symmetric about a plane.** The equations are the same if $`t`$, $`y`$, $`\dot x`$ and $`\dot z`$ change sign. An orbit that crosses the plane $`y = 0`$ twice at a right angle is then periodic, because the second half is the mirror image of the first. This leaves four unknowns: $`x`$, $`z`$ and $`\dot y`$ at the first crossing, and half of the period $`\tau`$. There are three equations at the second crossing:
 
 ```math
 y(\tau) = 0, \qquad \dot x(\tau) = 0, \qquad \dot z(\tau) = 0.
 ```
+
+**Symmetric about a line.** The sign of $`z`$ can also change. An orbit that crosses the line between the bodies twice at a right angle is then periodic. The unknowns are $`x`$, $`\dot y`$, $`\dot z`$ and $`\tau`$, and the equations $`y = z = \dot x = 0`$ at $`\tau`$. The axial orbits, and the vertical ones of L1, L2 and L3, are of this kind.
+
+**Without a symmetry.** The unknowns are the six components of the state and the period, and the state has to be the same after it, $`\mathbf s(T) = \mathbf s(0)`$. Any point of the orbit is a solution, so a seventh equation forbids changes along the orbit. One of the six equations follows from the others, because the Jacobi constant does not change. The orbits around L4 and L5 are of this kind.
 
 The method of Newton solves them. The derivatives come from the matrix of the variations, $`\Phi(t) = \partial\mathbf s(t)/\partial\mathbf s(0)`$, which is integrated with the trajectory:
 
@@ -50,15 +54,21 @@ A = \begin{pmatrix} 0 & I \\ \nabla\nabla\Omega & 2J \end{pmatrix}, \qquad
 J = \begin{pmatrix} 0 & 1 & 0 \\ -1 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix}.
 ```
 
-**Families.** With one unknown more than equations, the solutions form a line. From one orbit, the program takes a step along the tangent of that line, with a correction for its curvature, and solves the three equations and a fourth one: the solution must be in the plane normal to the tangent. It can then follow the family where the period or the position turn back [2]. The step is shorter where the line turns faster.
+**Families.** With one unknown more than equations, the solutions form a line. From one orbit, the program takes a step along the tangent of that line, with a correction for its curvature, and solves the equations and another one: the solution must be in the plane normal to the tangent. It can then follow the family where the period or the position turn back [2]. The step is shorter where the line turns faster.
 
 | Family | First orbit |
 |---|---|
 | Lyapunov | a small ellipse, from the linear equations around L1, L2 or L3 |
-| Halo | the orbit of Lyapunov where one that is a little out of the plane is also periodic, $`\partial\dot z(\tau)/\partial z(0) = 0`$ [3] |
-| Distant retrograde | a small circle around the second body, against its rotation |
+| Halo | the crossing with the family of Lyapunov, where $`\partial\dot z(\tau)/\partial z(0) = 0`$ [3] |
+| Axial | another crossing with the family of Lyapunov, where $`\partial z(\tau)/\partial\dot z(0) = 0`$ |
+| Vertical | a small oscillation in $`z`$ |
+| Butterfly | the halo orbit of L2 where another family starts with twice the period |
+| Short and long period | small ellipses around L4 or L5, with the two frequencies of the linear equations |
+| Prograde and retrograde | a small circle around the second body |
 
-`Family.find` goes along the family until the period or the Jacobi constant passes the value, and puts that value in the fourth equation.
+**Crossings.** Where two families cross, the equations have two free directions instead of one. The matrix with the derivatives of the equations and the tangent of the first family then has a determinant of zero. That zero gives the common orbit, and the second free direction the start of the other family. For an orbit with twice the period, the derivatives are the ones after a whole turn.
+
+`Family.find` goes along the family until the period or the Jacobi constant passes the value, and puts that value in the last equation.
 
 ## Stability and manifolds
 
@@ -74,7 +84,8 @@ If $`\lambda > 1`$ is real, its eigenvector is the direction in which the trajec
 
 ## Tests
 
-- The positions of the Lagrange points, and six orbits with their Jacobi constant, period and stability, against the catalogue of the Jet Propulsion Laboratory.
+- The positions of the Lagrange points, and 14 orbits with their Jacobi constant, period and stability, against the catalogue of the Jet Propulsion Laboratory.
+- The periods of the small orbits around L4 and L5, and around L1, L2 and L3, against the linear equations.
 - The orbit of Arenstorf [5], a usual test for integrators.
 - Trajectories against another integration, in axes that do not rotate and with two moving masses.
 - An ellipse of Kepler, when the second mass is almost zero.

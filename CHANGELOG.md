@@ -1,0 +1,32 @@
+# Changelog
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions follow [Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-12-23
+
+### Added
+
+- A package for the circular restricted three-body problem (#4): `System`, with `EARTH_MOON`, `SUN_EARTH` and `SUN_JUPITER`, or any other mass ratio.
+- `System.propagate`: many trajectories at the same time, with a step that adapts to each one.
+- The Lagrange points and the Jacobi constant.
+- `System.lyapunov`, `System.halo` and `System.retrograde`: families of periodic orbits. `Family.find` gives the one with some period or Jacobi constant.
+- `System.periodic`: the periodic orbit closest to a guess.
+- `PeriodicOrbit`: the stability of an orbit and its invariant manifolds.
+- Examples: the tubes around L1, halo orbits, a free return around the Moon, and where a stone close to the Moon ends up.
+
+### Fixed
+
+- The Moon also moves the Earth (#1). A rocket ended up to 65 000 km from the right place after 12 days.
+- The masses, the distance and the period of the Moon agree with each other (#2). The Earth was 0.8 % too heavy.
+- The trajectories stop at the surface of the bodies (#3).
+
+### Changed
+
+- The license is MIT. It was GPL-2.0.
+- NumPy and SciPy are the only dependencies. Numba is not needed.
+
+### Removed
+
+- The programs of the coursework. They are in the tag [`coursework`](https://github.com/Alisama20/threebodykit/tree/coursework).
+
+[0.1.0]: https://github.com/Alisama20/threebodykit/releases/tag/v0.1.0

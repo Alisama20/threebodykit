@@ -1,13 +1,12 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it as below."
+message: If you use this software, please cite it as below.
+title: "threebodykit: Lagrange points, periodic orbits and invariant manifolds of the three-body problem"
 type: software
 authors:
-  - family-names: "Amari Rabah"
-    given-names: "A. S."
+  - family-names: Amari Rabah
+    given-names: A. S.
     orcid: "https://orcid.org/0009-0008-2629-7371"
-title: "Earth-Moon Restricted Three-Body Problem: CR3BP orbits, Lagrange points, and transfers"
-version: 1.0.0
-date-released: 2026-05-22
-url: "https://github.com/Alisama20/Earth-Moon-Spacecraft-or-Meteorite-restricted-three-body-problem"
-repository-code: "https://github.com/Alisama20/Earth-Moon-Spacecraft-or-Meteorite-restricted-three-body-problem"
-license: GPL-2.0-only
+version: 0.1.0
+date-released: 2026-12-23
+license: MIT
+repository-code: https://github.com/Alisama20/threebodykit

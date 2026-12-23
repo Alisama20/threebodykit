@@ -9,7 +9,7 @@ A small Python library for the circular restricted three-body problem: how a spa
 
 - **Trajectories:** many at the same time, with a step that adapts to each one. They stop when they hit a body.
 - **Lagrange points** and the Jacobi constant.
-- **Periodic orbits:** the families of Lyapunov, halo and distant retrograde orbits, or any symmetric orbit from a guess, with their stability.
+- **Periodic orbits** around the five points and around the Moon: nine families, or any orbit from a guess, with their stability.
 - **Invariant manifolds:** the tubes of trajectories that leave an orbit, or arrive at it, without fuel.
 
 It only needs NumPy and SciPy. The tests compare it with the [catalogue of periodic orbits](https://ssd.jpl.nasa.gov/tools/periodic_orbits.html) of the Jet Propulsion Laboratory.
@@ -75,7 +75,25 @@ orbit = pair.periodic([0.994, 0, 0, 0, -2.0, 0], period=17.0)
 orbit.period  # 17.06
 ```
 
+## Families of periodic orbits
+
+Each one is a sequence of orbits. Use it in a loop, or ask for an orbit with `find(period=...)` or `find(jacobi=...)`.
+
+| Family | Orbits |
+|---|---|
+| `lyapunov("L1")` | in the plane, around L1, L2 or L3 |
+| `halo("L1")` | out of the plane, around L1, L2 or L3 |
+| `vertical("L1")` | up and down, around any of the five points |
+| `axial("L1")` | between the ones of Lyapunov and the vertical ones |
+| `butterfly()` | with two wings, one on each side of the Moon |
+| `short_period("L4")`, `long_period("L4")` | in the plane, around L4 or L5 |
+| `prograde()`, `retrograde()` | around the Moon, in its direction or against it |
+
+<img width="860" alt="Eight families of periodic orbits in space: Lyapunov, halo, vertical, axial, butterfly, distant retrograde, and the ones of L4" src="docs/images/families.png">
+
 ## Examples
+
+The picture above is [`families.py`](examples/families.py).
 
 **Halo orbits** ([`halo.py`](examples/halo.py)). They start close to a Lagrange point and approach the Moon. The ones close to the point are unstable: an error grows a thousand times in each turn. The red one, of the Gateway station, is almost stable:
 
@@ -93,7 +111,7 @@ orbit.period  # 17.06
 
 ## Accuracy
 
-Six orbits of the catalogue. The first state, the period and the Jacobi constant differ by less than 1e-12:
+Six orbits of the catalogue. The first state, the period and the Jacobi constant differ by less than 1e-12. The tests have eight more, from the other families:
 
 | Orbit | Period | Stability index | JPL |
 |---|---|---|---|
@@ -109,7 +127,8 @@ A thousand bodies for a month take 0.3 s. One by one, with the same method in Sc
 ## Limits
 
 - The two bodies move in circles. The real distance to the Moon changes by some 5 % each way, and the Sun also pulls. Real missions start from these orbits and then correct them.
-- The families have orbits that are symmetric about the line between the bodies. The orbits around L4 and L5 are not there.
+- The butterfly orbits are not found if the second body is ten thousand times lighter than the first, as the Earth and the Sun.
+- Low prograde, dragonfly and resonant orbits have no family yet. `periodic` finds them from a guess.
 - A body with radius zero is a point. A trajectory that falls straight to it raises an error.
 
 [How it works](docs/method.md) explains the equations and how the orbits are found.

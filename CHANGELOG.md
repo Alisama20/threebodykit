@@ -2,6 +2,22 @@
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-23
+
+### Added
+
+- More families of periodic orbits (#5): `System.vertical`, `System.axial`, `System.butterfly`, `System.short_period`, `System.long_period` and `System.prograde`.
+- `System.periodic` finds orbits without a symmetry, such as the ones around L4 and L5, and it can start from any state of an orbit.
+- An example with a gallery of the families.
+
+### Changed
+
+- The families are calculated in two thirds of the time.
+
+### Fixed
+
+- `System.periodic` ignored y, vx and vz of the guess (#7). A state away from the plane y = 0 gave another orbit, or none.
+
 ## [0.1.0] - 2026-12-23
 
 ### Added
@@ -29,4 +45,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - The programs of the coursework. They are in the tag [`coursework`](https://github.com/Alisama20/threebodykit/tree/coursework).
 
+[0.2.0]: https://github.com/Alisama20/threebodykit/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Alisama20/threebodykit/releases/tag/v0.1.0

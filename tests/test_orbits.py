@@ -60,6 +60,42 @@ CATALOGUE = {
 }
 
 
+# The other families: first state, Jacobi constant, period and stability index.
+OTHERS = {
+    "vertical L1": (
+        [0.86221899389, 0.0, 0.0, 0.0, 0.088612113504, -0.438630657937],
+        *(2.99617593983767, 4.0188102048786885, 263.734000399635),
+    ),
+    "vertical L4": (
+        [0.638919640384, 0.42545, 0.633387647774, -0.310730887906, -0.486516049835, 0.648069342531],
+        *(1.83466455106048, 6.297676195424915, 1.00120754589215),
+    ),
+    "axial L1": (
+        [0.820215577, 0.0, 0.0, 0.0, 0.287835533189, -0.328731881751],
+        *(3.0003988344216, 4.030223345482065, 237.840972706959),
+    ),
+    "butterfly, north": (
+        [0.948477495012, 0.0, 0.157646960464, 0.0, -0.204063091421, 0.0],
+        *(3.03704999774302, 5.465265509710201, 35.615079579768),
+    ),
+    "short period L4": (
+        [0.487849413449, 1.256707581957, 0.0, 0.585886158704, -0.275352419888, 0.0],
+        *(2.87694919945748, 6.506927564910662, 1.0),
+    ),
+    "long period L4": (
+        [0.487849413449, 0.641884884015, 0.0, -0.304684063128, 0.145246944166, 0.0],
+        *(2.99416234951899, 25.44418787848994, 9.02757298573586),
+    ),
+    "prograde": (
+        [1.019709467299, 0.0, 0.0, 0.0, 0.588145293197, 0.0],
+        *(3.37133636803681, 0.34488438101205826, 1.00000000000049),
+    ),
+    "distant prograde": (
+        [1.041971445684, 0.0, 0.0, 0.0, 0.573429091252, 0.0],
+        *(3.0801506435224, 3.6798806532224844, 272.790845339468),
+    ),
+}
+
 # The catalogue also has orbits that go through the Moon, so it is a point here.
 POINTS = {"Earth": System(EARTH_MOON.ratio), "Sun": System(SUN_EARTH.ratio)}
 
@@ -82,6 +118,66 @@ def test_orbits_of_the_catalogue(name):
     assert exact.period == pytest.approx(row[4], abs=1e-11)
     assert exact.stability == pytest.approx(row[5], rel=1e-5)
     np.testing.assert_allclose(exact.trajectory(2).last, exact.state, atol=1e-8)
+
+
+@pytest.mark.parametrize("name", OTHERS)
+def test_orbits_of_other_families(name):
+    state, jacobi, period, stability = OTHERS[name]
+    orbit = POINTS["Earth"].periodic(state, period)
+    np.testing.assert_allclose(orbit.state, state, atol=1e-8)
+    assert orbit.jacobi == pytest.approx(jacobi, abs=1e-9)
+    assert orbit.period == pytest.approx(period, abs=1e-8)
+    assert orbit.stability == pytest.approx(stability, rel=1e-6)
+
+
+@pytest.mark.parametrize(
+    ("name", "family"),
+    [
+        ("vertical L1", lambda: EARTH_MOON.vertical("L1")),
+        ("vertical L4", lambda: EARTH_MOON.vertical("L4")),
+        ("axial L1", lambda: EARTH_MOON.axial("L1")),
+        ("butterfly, north", EARTH_MOON.butterfly),
+        ("short period L4", lambda: EARTH_MOON.short_period("L4")),
+        ("prograde", EARTH_MOON.prograde),
+    ],
+)
+def test_other_families(name, family):
+    _, jacobi, period, stability = OTHERS[name]
+    orbit = family().find(jacobi=jacobi)
+    assert orbit.period == pytest.approx(period, abs=1e-8)
+    assert orbit.stability == pytest.approx(stability, rel=1e-5)
+    np.testing.assert_allclose(orbit.trajectory(2).last, orbit.state, atol=1e-7)
+
+
+def test_small_orbits_around_l4():
+    # Frequencies of the linear theory: w^4 - w^2 + 27/4 mu (1 - mu) = 0.
+    mu = EARTH_MOON.ratio
+    squares = np.roots([1, -1, 27 / 4 * mu * (1 - mu)])
+    families = (EARTH_MOON.long_period, EARTH_MOON.short_period)
+    for family, square in zip(families, np.sort(squares), strict=True):
+        for point in ("L4", "L5"):
+            first = next(iter(family(point)))
+            assert first.period == pytest.approx(2 * np.pi / np.sqrt(square), rel=1e-4)
+            assert first.stability == pytest.approx(1, abs=1e-6)
+    with pytest.raises(ValueError, match="no small orbits around L4"):
+        System(0.1).short_period("L4")
+
+
+def test_guess_without_symmetry():
+    # The same halo orbit, from another of its points.
+    row = CATALOGUE["halo L2, south"]
+    halo = EARTH_MOON.periodic(state_of(row), row[4])
+    middle = halo.trajectory(8).states[2]
+    orbit = EARTH_MOON.periodic(middle, row[4])
+    np.testing.assert_allclose(orbit.state, middle, atol=1e-8)
+    assert orbit.jacobi == pytest.approx(halo.jacobi, abs=1e-9)
+    assert orbit.stability == pytest.approx(halo.stability, rel=1e-5)
+
+
+def test_axial_orbits_above_and_below():
+    north, south = (next(iter(EARTH_MOON.axial("L1", north))) for north in (True, False))
+    assert north.state[5] > 0
+    np.testing.assert_allclose(south.state, north.state * [1, 1, 1, 1, 1, -1], atol=1e-12)
 
 
 def find(family, name, **value):
@@ -224,8 +320,10 @@ def test_family_ends_at_a_body():
 
 
 def test_wrong_arguments():
-    with pytest.raises(ValueError, match="point must be"):
+    with pytest.raises(ValueError, match="point must be L1, L2 or L3"):
         EARTH_MOON.halo("L4")
+    with pytest.raises(ValueError, match="point must be L4 or L5"):
+        EARTH_MOON.long_period("L1")
     with pytest.raises(ValueError, match="or the period"):
         EARTH_MOON.lyapunov("L1").find()
     with pytest.raises(ValueError, match="six components"):

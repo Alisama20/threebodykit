@@ -54,6 +54,17 @@ jobs:
       - run: uv sync --all-extras
       - run: for script in examples/*.py; do echo "$script"; uv run python "$script" || exit 1; done
 
+  benchmarks:
+    runs-on: ubuntu-latest
+    env:
+      MPLBACKEND: agg
+      OMP_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --all-extras
+      - run: for script in artemis gateway lost_halos; do echo "$script"; uv run python "benchmarks/$script.py" || exit 1; done
+
   build:
     runs-on: ubuntu-latest
     steps:

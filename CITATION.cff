@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: If you use this software, please cite it as below.
-title: "threebodykit: Lagrange points, periodic orbits and invariant manifolds of the three-body problem"
+title: "threebodykit: periodic orbits of the three-body problem, and real trajectories around the Earth and the Moon"
 type: software
 authors:
   - family-names: Amari Rabah
     given-names: A. S.
     orcid: "https://orcid.org/0009-0008-2629-7371"
-version: 0.2.0
-date-released: 2026-12-23
+version: 0.3.0
+date-released: 2027-01-01
 license: MIT
 repository-code: https://github.com/Alisama20/threebodykit

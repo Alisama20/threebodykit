@@ -244,7 +244,8 @@ class System:
         x, y, z, u, v, w = np.moveaxis(np.asarray(states, dtype=np.float64), -1, 0)
         x = x - self._origin(centre)
         u, v = u - y, v + x
-        cos, sin = np.cos(times), np.sin(times)
+        angles = np.asarray(times, dtype=np.float64)
+        cos, sin = np.cos(angles), np.sin(angles)
         turned = (cos * x - sin * y, sin * x + cos * y, z, cos * u - sin * v, sin * u + cos * v, w)
         return np.stack(np.broadcast_arrays(*turned), axis=-1)
 
@@ -253,7 +254,8 @@ class System:
     ) -> Array:
         """Change from axes that do not rotate. It is the inverse of :meth:`to_inertial`."""
         x, y, z, u, v, w = np.moveaxis(np.asarray(states, dtype=np.float64), -1, 0)
-        cos, sin = np.cos(times), np.sin(times)
+        angles = np.asarray(times, dtype=np.float64)
+        cos, sin = np.cos(angles), np.sin(angles)
         x, y, u, v = cos * x + sin * y, cos * y - sin * x, cos * u + sin * v, cos * v - sin * u
         turned = (x + self._origin(centre), y, z, u + y, v - x, w)
         return np.stack(np.broadcast_arrays(*turned), axis=-1)

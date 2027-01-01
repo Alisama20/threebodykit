@@ -2,6 +2,17 @@
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2027-01-01
+
+### Added
+
+- The real Earth, Moon and Sun from 1995 to 2049 (#10): `Sky`, with the ephemeris DE440 in a file of 320 kB inside the package, the shape of the Earth and of the Moon, and the light of the Sun.
+- `Sky.propagate`: many trajectories at the same time, with dates in UTC.
+- `Sky.follow`: a real trajectory without fuel that repeats an ideal periodic orbit, and `Sky.route`, the same from any states.
+- `Route.keep`: the fuel to stay in that trajectory when the position and the velocity have errors.
+- `Sky.burns`: the burns of a real spacecraft from its public trajectory.
+- Benchmarks with the real flights of Artemis I, Artemis II and CAPSTONE, and two published studies.
+
 ## [0.2.0] - 2026-12-23
 
 ### Added
@@ -45,5 +56,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - The programs of the coursework. They are in the tag [`coursework`](https://github.com/Alisama20/threebodykit/tree/coursework).
 
+[0.3.0]: https://github.com/Alisama20/threebodykit/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Alisama20/threebodykit/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Alisama20/threebodykit/releases/tag/v0.1.0

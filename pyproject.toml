@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "threebodykit"
-description = "Three-body problem: Lagrange points, periodic orbits and invariant manifolds"
+description = "Orbits with the Earth and the Moon: periodic orbits, and real trajectories with their fuel"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -17,6 +17,10 @@ keywords = [
     "halo-orbits",
     "lagrange-points",
     "invariant-manifolds",
+    "orbital-mechanics",
+    "cislunar",
+    "station-keeping",
+    "ephemeris",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -59,7 +63,7 @@ pattern = '\]\((?!https?://|#)'
 replacement = '](https://github.com/Alisama20/threebodykit/blob/v$HFPR_VERSION/'
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "tests", "examples", "CHANGELOG.md", "CITATION.cff"]
+include = ["src", "tests", "examples", "benchmarks", "tools", "CHANGELOG.md", "CITATION.cff"]
 
 [tool.pytest.ini_options]
 addopts = ["--strict-config", "--strict-markers", "--doctest-modules"]
@@ -98,3 +102,5 @@ convention = "numpy"
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["D"]
 "examples/*" = ["D103"]
+"benchmarks/*" = ["D103"]
+"tools/*" = ["D103"]

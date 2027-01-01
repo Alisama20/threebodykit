@@ -17,7 +17,7 @@ It only needs NumPy and SciPy. The tests compare it with real flights and with t
 
 <img width="900" alt="Artemis II around the Moon, the real path and the calculated one. Burns of Artemis I, published and found in its trajectory" src="docs/images/artemis.png">
 
-*Left: Artemis II in April 2026, from one state after it left the Earth. A week later the calculated ship is still on the real path. With a Moon that goes around in a circle, it never arrives. Right: the engines of Artemis I, found in its public trajectory, against the burns that the European Space Agency published.*
+*Left: Artemis II in April 2026, from one state after it left the Earth. A week later the calculated ship is still within 300 km of the real path, and it does not have the small burns of the real one. With a Moon that goes around in a circle, it never arrives. Right: the engines of Artemis I, found in its public trajectory, against the burns that the European Space Agency published.*
 
 ## Installation
 
